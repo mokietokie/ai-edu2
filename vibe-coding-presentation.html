@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>바이브 코딩 — 코딩은 노가다다</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 100vw; height: 100dvh;
+      background: #0a0908;
+      overflow: hidden;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+    }
+
+    .presentation {
+      position: fixed; inset: 0;
+      width: 100vw; height: 100dvh;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute; inset: 0;
+      display: none; overflow: hidden;
+    }
+    .slide.active, .slide.transitioning {
+      display: flex;
+      align-items: center; justify-content: center;
+    }
+
+    .slide-content {
+      max-width: 720px; width: 100%;
+      padding: 60px 32px;
+      display: flex; flex-direction: column;
+      justify-content: center;
+      color: #F5F0E8;
+    }
+
+    .slide-content--wide {
+      max-width: 880px;
+    }
+
+    h1 { font-size: 42px; font-weight: 700; margin-bottom: 16px; line-height: 1.4; }
+    h2 { font-size: 30px; font-weight: 700; margin-bottom: 22px; line-height: 1.4; }
+    h3 { font-size: 22px; font-weight: 700; margin-bottom: 14px; line-height: 1.4; color: #F5F0E8; }
+    p  { font-size: 17px; line-height: 1.75; margin-bottom: 12px; color: #c8c0b4; }
+    ul { font-size: 16px; line-height: 1.9; padding-left: 24px; color: #c8c0b4; }
+    li { margin-bottom: 4px; }
+
+    .slide--title .slide-content { align-items: center; text-align: center; }
+    .slide--dark   { background: #111; }
+    .slide--accent { background: linear-gradient(160deg, #151210, #1e1a14); }
+    .slide--code   { background: #0e0c0a; }
+    .slide--impact { background: linear-gradient(160deg, #1a1510, #0e0c08); }
+
+    .accent { color: #C6A55C; }
+    .subtitle { font-size: 18px; color: #B8A88A; margin-top: 8px; }
+    .tag {
+      font-size: 13px; color: #C6A55C; font-weight: 600;
+      margin-bottom: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    /* Cards */
+    .cards {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-top: 24px; width: 100%;
+    }
+    .card {
+      border: 1px solid rgba(198, 165, 92, 0.2);
+      border-radius: 14px; padding: 28px 24px;
+      background: rgba(255,255,255,0.02);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 700; color: #C6A55C;
+      margin-bottom: 14px; letter-spacing: 0.02em;
+    }
+    .card p, .card li { font-size: 14px; line-height: 1.75; color: #b0a898; margin-bottom: 4px; }
+    .card ul { padding-left: 0; list-style: none; }
+    .card li::before { content: ''; display: none; }
+    .card--wide { grid-column: 1 / -1; }
+
+    /* Stat */
+    .stat { font-size: 52px; font-weight: 700; color: #C6A55C; line-height: 1; margin-bottom: 6px; }
+    .stat-label { font-size: 14px; color: #8a8078; margin-bottom: 24px; }
+
+    /* Stats grid */
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 32px; margin-top: 28px; width: 100%;
+    }
+    .stat-box { text-align: center; }
+    .stat-box .stat { font-size: 44px; }
+    .stat-box .stat-label { font-size: 13px; line-height: 1.5; margin-top: 6px; }
+
+    /* HList */
+    .hlist {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      margin-top: 16px; padding: 0; list-style: none;
+    }
+    .hlist li {
+      font-size: 13px; color: #B8A88A;
+      background: rgba(198,165,92,0.08);
+      border: 1px solid rgba(198,165,92,0.15);
+      border-radius: 8px; padding: 8px 16px; margin-bottom: 0;
+    }
+
+    /* Flow diagram */
+    .flow {
+      display: flex; align-items: center; gap: 0;
+      margin: 20px 0; flex-wrap: wrap; justify-content: center;
+    }
+    .flow-step {
+      background: rgba(198,165,92,0.08);
+      border: 1px solid rgba(198,165,92,0.2);
+      border-radius: 10px; padding: 14px 20px;
+      font-size: 14px; font-weight: 600; color: #F5F0E8;
+      text-align: center; min-width: 90px;
+    }
+    .flow-step--highlight {
+      background: rgba(198,165,92,0.15);
+      border-color: #C6A55C;
+      color: #C6A55C;
+    }
+    .flow-arrow {
+      font-size: 18px; color: #5a5040; padding: 0 6px;
+      flex-shrink: 0;
+    }
+    .flow-sub {
+      font-size: 11px; color: #8a8078; display: block; margin-top: 4px; font-weight: 400;
+    }
+
+    /* Quote */
+    .quote {
+      border-left: 3px solid #C6A55C;
+      padding: 16px 24px; margin: 20px 0;
+      background: rgba(198,165,92,0.04);
+      border-radius: 0 10px 10px 0;
+    }
+    .quote p { font-size: 16px; color: #d0c8b8; font-style: italic; margin-bottom: 8px; }
+    .quote-author { font-size: 13px; color: #8a8078; font-style: normal; }
+
+    /* Big message */
+    .big-message {
+      font-size: 36px; font-weight: 700; line-height: 1.5;
+      text-align: center; color: #F5F0E8;
+    }
+    .big-message .accent { font-size: 42px; }
+
+    /* Versus / comparison */
+    .versus { width: 100%; margin-top: 24px; }
+    .versus-row {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      gap: 16px; align-items: center; margin-bottom: 16px;
+    }
+    .versus-label {
+      font-size: 12px; font-weight: 700; color: #5a5040;
+      text-align: center; padding: 4px;
+    }
+    .versus-old {
+      text-align: right; font-size: 15px; color: #6a5f52;
+      text-decoration: line-through; text-decoration-color: rgba(106,95,82,0.4);
+    }
+    .versus-new {
+      text-align: left; font-size: 15px; color: #C6A55C; font-weight: 600;
+    }
+
+    /* Doc card */
+    .doc-card {
+      border: 1px solid rgba(198,165,92,0.2);
+      border-radius: 14px; padding: 28px 28px 24px;
+      background: rgba(255,255,255,0.02);
+      margin-top: 20px; width: 100%;
+    }
+    .doc-card h3 { color: #C6A55C; font-size: 18px; margin-bottom: 10px; }
+    .doc-card p { font-size: 14px; color: #b0a898; margin-bottom: 6px; }
+    .doc-card .doc-meta {
+      font-size: 12px; color: #6a5f52; margin-top: 10px;
+      padding-top: 10px; border-top: 1px solid rgba(198,165,92,0.1);
+    }
+
+    /* Inline flow (horizontal small) */
+    .inline-flow {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; margin: 16px 0; flex-wrap: wrap;
+    }
+    .inline-flow span {
+      font-size: 14px; color: #B8A88A; padding: 0 4px;
+    }
+    .inline-flow .if-step {
+      background: rgba(198,165,92,0.1);
+      border-radius: 6px; padding: 6px 14px;
+      font-weight: 600; color: #F5F0E8; font-size: 13px;
+    }
+
+    /* Warning box */
+    .warning-box {
+      border: 1px solid rgba(200,100,80,0.25);
+      border-radius: 10px; padding: 20px 24px;
+      background: rgba(200,100,80,0.05);
+      margin-top: 16px; width: 100%;
+    }
+    .warning-box p { font-size: 14px; color: #c8a898; }
+
+    /* Feature list */
+    .feature-list { list-style: none; padding: 0; margin-top: 16px; }
+    .feature-list li {
+      font-size: 15px; color: #c8c0b4; padding: 12px 0;
+      border-bottom: 1px solid rgba(198,165,92,0.08);
+      display: flex; gap: 12px; align-items: baseline;
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-icon { color: #C6A55C; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+
+    /* Appear */
+    .appear {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .slide.active .appear { opacity: 1; transform: translateY(0); }
+    .appear:nth-child(2) { transition-delay: 0.08s; }
+    .appear:nth-child(3) { transition-delay: 0.16s; }
+    .appear:nth-child(4) { transition-delay: 0.24s; }
+    .appear:nth-child(5) { transition-delay: 0.32s; }
+    .appear:nth-child(6) { transition-delay: 0.40s; }
+    .appear:nth-child(7) { transition-delay: 0.48s; }
+    .appear:nth-child(8) { transition-delay: 0.56s; }
+
+    /* Table */
+    .comp-table {
+      width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px;
+    }
+    .comp-table th {
+      text-align: left; font-size: 12px; font-weight: 600; color: #C6A55C;
+      padding: 10px 14px; border-bottom: 1px solid rgba(198,165,92,0.2);
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .comp-table td {
+      padding: 10px 14px; color: #b0a898;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .comp-table tr.highlight td {
+      color: #F5F0E8; font-weight: 600;
+      background: rgba(198,165,92,0.06);
+    }
+
+    /* Q&A */
+    .qa-item { margin-bottom: 20px; }
+    .qa-q { font-size: 15px; font-weight: 700; color: #C6A55C; margin-bottom: 6px; }
+    .qa-a { font-size: 14px; color: #b0a898; line-height: 1.7; }
+
+    /* Speaker notes */
+    .speaker-notes { display: none; }
+
+    /* Progress */
+    #progress-bar {
+      position: fixed; bottom: 0; left: 0;
+      width: 100%; height: 3px;
+      background: rgba(255,255,255,0.04); z-index: 1000;
+    }
+    #progress-fill {
+      height: 100%; width: 0%;
+      background: #C6A55C; transition: width 0.3s ease;
+    }
+    #slide-counter {
+      position: fixed; bottom: 16px; right: 24px;
+      font-size: 12px; color: rgba(198,165,92,0.35);
+      font-family: 'Inter', sans-serif; z-index: 1000; user-select: none;
+    }
+
+    /* Print */
+    @media print {
+      body { overflow: visible; background: #000; }
+      .presentation { position: static; overflow: visible; }
+      .slide {
+        display: flex !important; position: relative !important;
+        width: 100vw; height: 100vh;
+        page-break-after: always; break-after: page; overflow: hidden;
+      }
+      .slide:last-child { page-break-after: avoid; break-after: avoid; }
+      .appear { opacity: 1 !important; transform: none !important; }
+      #progress-bar, #slide-counter { display: none !important; }
+      .speaker-notes { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation" id="deck">
+
+    <!-- ============ SLIDE 1: Title ============ -->
+    <section class="slide slide--title slide--accent active">
+      <div class="slide-content">
+        <p class="tag appear">Team Workshop</p>
+        <h1 class="appear" style="font-size:48px;">바이브 코딩</h1>
+        <p class="subtitle appear">코딩은 노가다다. AI가 다 해준다.<br>우리가 잘해야 할 건 <span class="accent">기획</span>이다.</p>
+        <p class="appear" style="font-size:13px; color:#6a5f52; margin-top:32px;">2026.04 | 40분</p>
+      </div>
+      <div class="speaker-notes">오프닝. 분위기 환기 후 시작. "오늘 코딩 얘기지만, 코딩 안 합니다."</div>
+    </section>
+
+    <!-- ============ SLIDE 2: 겁먹지 마세요 ============ -->
+    <section class="slide slide--title slide--impact">
+      <div class="slide-content">
+        <p class="tag appear">시작하기 전에</p>
+        <h1 class="appear" style="font-size:44px;">겁먹지 마세요</h1>
+        <p class="appear" style="font-size:20px; color:#B8A88A; margin-top:12px;">
+          오늘 발표에서 코드는 한 줄도 안 봅니다.<br>
+          코딩 몰라도 <span class="accent">전혀 상관없습니다.</span>
+        </p>
+      </div>
+      <div class="speaker-notes">청중 심리적 장벽 제거. "개발자만의 얘기가 아닙니다."</div>
+    </section>
+
+    <!-- ============ SLIDE 3: 오늘 가져갈 것 ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">오늘의 목표</p>
+        <h2 class="appear">이 발표가 끝나면</h2>
+        <div class="cards appear">
+          <div class="card">
+            <div class="card-title">1. 두려움 제거</div>
+            <p>AI가 코드를 짠다<br>나는 방향만 잡으면 된다</p>
+          </div>
+          <div class="card">
+            <div class="card-title">2. 기획의 중요성</div>
+            <p>기획이 허술하면<br>AI도 쓰레기를 만든다</p>
+          </div>
+        </div>
+        <div class="card card--wide appear" style="margin-top:16px;">
+          <div class="card-title">3. "나도 할 수 있겠다"는 자신감</div>
+          <p>오늘 실습에서 직접 첫 경험을 해봅니다</p>
+        </div>
+      </div>
+      <div class="speaker-notes">3가지 테이크어웨이 강조. 특히 3번 — 실습이 있다는 것 미리 안내.</div>
+    </section>
+
+    <!-- ============ SLIDE 4: 바이브 코딩이란 — 탄생 ============ -->
+    <section class="slide slide--accent">
+      <div class="slide-content">
+        <p class="tag appear">Part 1 &mdash; 개념</p>
+        <h2 class="appear"><span class="accent">바이브 코딩</span>이란?</h2>
+        <div class="quote appear">
+          <p>"코드가 존재한다는 것을 잊고,<br>바이브에 완전히 맡기는 새로운 코딩 방식"</p>
+          <span class="quote-author">Andrej Karpathy &mdash; OpenAI 공동창업자, 2025.02</span>
+        </div>
+        <p class="appear" style="margin-top:16px;">
+          자연어(영어, 한국어)로 원하는 것을 설명하면<br>
+          <span class="accent">AI가 코드를 생성</span>합니다. 사람은 방향만 잡습니다.
+        </p>
+      </div>
+      <div class="speaker-notes">Karpathy 소개: Tesla AI 총괄, OpenAI 공동창업자. 2025년 2월 X 포스팅으로 "바이브 코딩" 용어 탄생.</div>
+    </section>
+
+    <!-- ============ SLIDE 5: 쉽게 말하면 ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">쉽게 말하면</p>
+        <h2 class="appear">대화로 프로그램을 만드는 것</h2>
+        <div class="versus appear">
+          <div class="versus-row">
+            <div class="versus-old">코딩 공부 (수개월~수년)</div>
+            <div class="versus-label">vs</div>
+            <div class="versus-new">한국어로 설명하면 끝</div>
+          </div>
+          <div class="versus-row">
+            <div class="versus-old">개발자 채용 (비용+시간)</div>
+            <div class="versus-label">vs</div>
+            <div class="versus-new">AI 도구 월 $20</div>
+          </div>
+          <div class="versus-row">
+            <div class="versus-old">코드 한 줄 한 줄 직접 작성</div>
+            <div class="versus-label">vs</div>
+            <div class="versus-new">기획서 작성 후 AI 실행</div>
+          </div>
+        </div>
+        <p class="appear" style="margin-top:20px; text-align:center; font-size:15px;">
+          <span class="accent">"The hottest new programming language is English"</span><br>
+          <span style="font-size:12px; color:#6a5f52;">— Karpathy, 2023</span>
+        </p>
+      </div>
+      <div class="speaker-notes">비개발자 관점에서 재해석. "코딩 공부 안 해도 됩니다."</div>
+    </section>
+
+    <!-- ============ SLIDE 6: 숫자로 보는 현실 ============ -->
+    <section class="slide slide--accent">
+      <div class="slide-content slide-content--wide">
+        <p class="tag appear">Part 1 &mdash; 개념</p>
+        <h2 class="appear">숫자로 보는 <span class="accent">현실</span></h2>
+        <div class="stats-grid appear">
+          <div class="stat-box">
+            <div class="stat">25%</div>
+            <div class="stat-label">Y Combinator 2025 스타트업 중<br>코드의 95%를 AI로 생성</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat">75%</div>
+            <div class="stat-label">Replit 고객 중<br>코드를 한 줄도 안 쓴 비율</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat">$47억</div>
+            <div class="stat-label">바이브 코딩 시장 규모<br>(2025년 기준)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat" style="font-size:28px; line-height:1.3;">올해의 단어</div>
+            <div class="stat-label">Collins English Dictionary<br>2025년 선정</div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-notes">임팩트 슬라이드. 숫자 하나하나 짚어주기. "이미 일어나고 있는 일입니다."</div>
+    </section>
+
+    <!-- ============ SLIDE 7: 전문가 시각 ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">업계의 목소리</p>
+        <h2 class="appear">전문가들은 이렇게 말합니다</h2>
+        <div class="quote appear">
+          <p>"2025년은 AI가 영어만으로 인상적인 프로그램을 만들 수 있는 역량의 임계점을 넘은 해다."</p>
+          <span class="quote-author">Andrej Karpathy &mdash; 창시자</span>
+        </div>
+        <div class="quote appear" style="margin-top:12px;">
+          <p>"AI는 어시스턴트이지 아키텍트가 아니다. 기획과 시스템 사고는 여전히 인간의 영역이다."</p>
+          <span class="quote-author">Towards Data Science</span>
+        </div>
+      </div>
+      <div class="speaker-notes">두 인용문의 대비를 강조: AI가 엄청 강력해졌지만, 방향을 잡는 건 여전히 사람.</div>
+    </section>
+
+    <!-- ============ SLIDE 8: 균형잡힌 시각 ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">솔직한 이야기</p>
+        <h2 class="appear">AI 코딩, <span class="accent">만능은 아닙니다</span></h2>
+        <div class="warning-box appear">
+          <p>AI 협업 코드가 일반 코드보다 주요 이슈 <strong style="color:#e8a898;">1.7배</strong> 더 많다<br>
+          <span style="font-size:12px; color:#8a7068;">— CodeRabbit 분석, 2025.12</span></p>
+        </div>
+        <div class="warning-box appear" style="margin-top:12px;">
+          <p>AI 생성 앱 1,645개 중 <strong style="color:#e8a898;">170개</strong>에서 보안 취약점 발견<br>
+          <span style="font-size:12px; color:#8a7068;">— Lovable 플랫폼 사례</span></p>
+        </div>
+        <p class="appear" style="margin-top:20px; text-align:center; font-weight:700; color:#C6A55C;">
+          그래서 &mdash; 기획 없이 AI에 맡기면 안 됩니다.<br>
+          <span style="font-weight:400; color:#b0a898; font-size:14px;">우리가 준비한 방법론이 이 문제를 해결합니다.</span>
+        </p>
+      </div>
+      <div class="speaker-notes">"AI가 만든 코드 믿을 수 있나?" 예상 질문 선제 대응. 결론: 기획+검토 체계가 답.</div>
+    </section>
+
+    <!-- ============ SLIDE 9: 핵심 메시지 (IMPACT) ============ -->
+    <section class="slide slide--title slide--impact">
+      <div class="slide-content">
+        <div class="big-message appear">
+          코딩은 단순 <span class="accent">노가다</span>다.<br>
+          AI가 다 해준다.<br><br>
+          우리가 잘해야 할 건<br>
+          <span class="accent" style="font-size:48px;">기획</span>이다.
+        </div>
+      </div>
+      <div class="speaker-notes">핵심 메시지 슬라이드. 잠시 멈추고 청중 반응 확인. 이 한 장이 발표의 핵심.</div>
+    </section>
+
+    <!-- ============ SLIDE 10: 패러다임 전환 ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content slide-content--wide">
+        <p class="tag appear">Part 2 &mdash; 패러다임 전환</p>
+        <h2 class="appear">개발의 <span class="accent">Before & After</span></h2>
+        <p class="appear" style="font-size:13px; color:#6a5f52; margin-bottom:20px;">과거</p>
+        <div class="flow appear">
+          <div class="flow-step">아이디어</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step">개발자 채용<span class="flow-sub">or 코딩 공부</span></div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step">수개월 구현</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step">MVP</div>
+        </div>
+        <p class="appear" style="font-size:13px; color:#C6A55C; margin-bottom:20px; margin-top:28px; font-weight:600;">현재 &mdash; 바이브 코딩 시대</p>
+        <div class="flow appear">
+          <div class="flow-step">아이디어</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step flow-step--highlight">기획<span class="flow-sub">핵심 역량</span></div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step flow-step--highlight">Claude Code<span class="flow-sub">AI 실행</span></div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step">MVP<span class="flow-sub">수일~수주</span></div>
+        </div>
+        <p class="appear" style="margin-top:24px; text-align:center; font-size:14px; color:#B8A88A;">
+          코드를 짜는 행위 = AI가 대체 가능한 노가다<br>
+          대체 불가능한 것 = <span class="accent">무엇을 만들지 결정하는 기획력</span>
+        </p>
+      </div>
+      <div class="speaker-notes">핵심 다이어그램. "개발자 없이도 MVP를 만들 수 있는 시대" 강조.</div>
+    </section>
+
+    <!-- ============ SLIDE 11: 기획이 모든 것을 결정한다 ============ -->
+    <section class="slide slide--accent">
+      <div class="slide-content">
+        <p class="tag appear">Part 2</p>
+        <h2 class="appear">기획이 <span class="accent">모든 것</span>을 결정한다</h2>
+        <div class="cards appear">
+          <div class="card" style="border-color:rgba(200,100,80,0.3);">
+            <div class="card-title" style="color:#c87860;">기획이 허술하면</div>
+            <p>모호한 지시</p>
+            <p>&darr; AI가 임의로 판단</p>
+            <p>&darr; 엉뚱한 결과</p>
+            <p>&darr; 수정 반복</p>
+            <p style="color:#c87860; font-weight:600;">&darr; 번아웃</p>
+          </div>
+          <div class="card" style="border-color:rgba(100,180,120,0.3);">
+            <div class="card-title" style="color:#7cb888;">기획이 탄탄하면</div>
+            <p>명확한 맥락 제공</p>
+            <p>&darr; AI가 정확히 실행</p>
+            <p>&darr; 원하는 결과</p>
+            <p>&darr; 빠른 완성</p>
+            <p style="color:#7cb888; font-weight:600;">&darr; 성공</p>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-notes">Before/After 비교. 기획의 중요성을 시각적으로 체감시키기.</div>
+    </section>
+
+    <!-- ============ SLIDE 12: Boris Cherny 인용 ============ -->
+    <section class="slide slide--title slide--impact">
+      <div class="slide-content">
+        <div class="quote appear" style="border-left-width:4px; padding:28px 32px;">
+          <p style="font-size:22px; line-height:1.6; color:#F5F0E8;">
+            "플랜 모드를 먼저, 계획이 맞을 때까지 반복,<br>
+            그 다음 실행을 자동 수락한다.<br><br>
+            <span class="accent" style="font-size:26px; font-style:normal; font-weight:700;">계획이 좋으면 코드는 좋다.</span>"
+          </p>
+          <span class="quote-author" style="font-size:14px;">Boris Cherny &mdash; Claude Code 개발자, Anthropic</span>
+        </div>
+        <p class="appear" style="margin-top:24px; font-size:14px; color:#8a8078; text-align:center;">
+          Claude Code를 만든 사람이 직접 말하는<br>가장 중요한 원칙입니다.
+        </p>
+      </div>
+      <div class="speaker-notes">전환 슬라이드. "만든 사람이 이렇게 말합니다" — Part 3 진입 전 포인트.</div>
+    </section>
+
+    <!-- ============ SLIDE 13: 실패 패턴 ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">Part 3 &mdash; 우리의 프로세스</p>
+        <h2 class="appear">흔한 <span class="accent">실패</span> 패턴</h2>
+        <div class="flow appear" style="margin-top:28px;">
+          <div class="flow-step">아이디어</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step" style="border-color:rgba(200,100,80,0.4); color:#c87860;">바로 AI한테<br>시킴</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step" style="border-color:rgba(200,100,80,0.4); color:#c87860;">스파게티<br>코드</div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step" style="border-color:rgba(200,100,80,0.4); color:#c87860;">포기</div>
+        </div>
+        <p class="appear" style="margin-top:28px; text-align:center; font-size:16px; color:#c8c0b4;">
+          AI에게 <span style="color:#c87860;">맥락 없이</span> 명령하면<br>
+          AI도 방향을 잃습니다.
+        </p>
+        <p class="appear" style="margin-top:20px; text-align:center; font-size:15px; color:#C6A55C; font-weight:600;">
+          그래서 우리는 체계를 만들었습니다. &darr;
+        </p>
+      </div>
+      <div class="speaker-notes">문제 제기. "대부분 여기서 실패합니다. 바로 시키면 망합니다."</div>
+    </section>
+
+    <!-- ============ SLIDE 14: 우리의 방법론 전체 흐름 ============ -->
+    <section class="slide slide--accent">
+      <div class="slide-content slide-content--wide">
+        <p class="tag appear">우리의 방법론</p>
+        <h2 class="appear"><span class="accent">기획 &rarr; 실행</span> 체인</h2>
+        <div class="flow appear" style="margin-top:32px;">
+          <div class="flow-step flow-step--highlight" style="min-width:110px;">
+            research.md<span class="flow-sub">왜 만드는가</span>
+          </div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step flow-step--highlight" style="min-width:110px;">
+            plan.md<span class="flow-sub">무엇을 어떻게</span>
+          </div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step flow-step--highlight" style="min-width:110px;">
+            todo.md<span class="flow-sub">언제 / 순서</span>
+          </div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step" style="min-width:110px;">
+            Claude Code<span class="flow-sub">실행</span>
+          </div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step" style="min-width:80px;">
+            MVP
+          </div>
+        </div>
+        <p class="appear" style="margin-top:28px; text-align:center; font-size:15px; color:#B8A88A;">
+          3개의 문서가 AI에게 <span class="accent">완벽한 맥락</span>을 제공합니다.<br>
+          <span style="font-size:13px; color:#6a5f52;">기획이 끝나면, 코딩은 그냥 실행 버튼을 누르는 것과 같습니다.</span>
+        </p>
+      </div>
+      <div class="speaker-notes">핵심 다이어그램. 3단계 문서 체계 전체 흐름 보여주기.</div>
+    </section>
+
+    <!-- ============ SLIDE 15: research.md ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">Step 1</p>
+        <h2 class="appear">research.md &mdash; <span class="accent">"왜 만드는가"</span></h2>
+        <div class="doc-card appear">
+          <h3>research.md에 담는 것</h3>
+          <ul class="feature-list">
+            <li><span class="feature-icon">&bull;</span> 문제 정의 &mdash; 어떤 문제를 해결하려 하는가</li>
+            <li><span class="feature-icon">&bull;</span> 타겟 유저 &mdash; 누가 사용하는가</li>
+            <li><span class="feature-icon">&bull;</span> 경쟁사 분석 &mdash; 이미 있는 것은 무엇인가</li>
+            <li><span class="feature-icon">&bull;</span> 솔루션 가설 &mdash; 우리는 어떻게 해결하나</li>
+          </ul>
+          <div class="doc-meta">작성 방법: Claude.ai 채팅에서 인터뷰 방식으로 대화하며 작성 | 분량 제한 없음</div>
+        </div>
+        <p class="appear" style="margin-top:16px; font-size:13px; color:#8a8078; text-align:center;">
+          오늘 실습에서 이 단계를 직접 경험합니다
+        </p>
+      </div>
+      <div class="speaker-notes">research.md 상세. "Claude.ai에서 대화하듯 작성." 실습 미리 암시.</div>
+    </section>
+
+    <!-- ============ SLIDE 16: plan.md ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">Step 2</p>
+        <h2 class="appear">plan.md &mdash; <span class="accent">"무엇을 어떻게"</span></h2>
+        <div class="doc-card appear">
+          <h3>plan.md에 담는 것</h3>
+          <ul class="feature-list">
+            <li><span class="feature-icon">&bull;</span> 기능 범위 &mdash; MVP에 뭘 넣고 뭘 뺄 것인가</li>
+            <li><span class="feature-icon">&bull;</span> 기술 스택 &mdash; 어떤 도구를 쓸 것인가</li>
+            <li><span class="feature-icon">&bull;</span> Phase 구성 &mdash; 어떤 순서로 만들 것인가</li>
+            <li><span class="feature-icon">&bull;</span> CLAUDE.md 초기값 &mdash; AI에게 줄 규칙</li>
+          </ul>
+          <div class="doc-meta">PRD + TRD 통합 문서 | 300줄 이하 엄수 (AI가 매번 참조하므로)</div>
+        </div>
+      </div>
+      <div class="speaker-notes">plan.md 상세. "기획서+설계서 통합." 300줄 제한 이유: AI 컨텍스트 효율.</div>
+    </section>
+
+    <!-- ============ SLIDE 17: todo.md ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">Step 3</p>
+        <h2 class="appear">todo.md &mdash; <span class="accent">"지금 뭐 하나"</span></h2>
+        <div class="doc-card appear">
+          <h3>todo.md에 담는 것</h3>
+          <ul class="feature-list">
+            <li><span class="feature-icon">&bull;</span> Phase별 실행 체크리스트</li>
+            <li><span class="feature-icon">&bull;</span> 타임스탬프 기반 진행 추적</li>
+            <li><span class="feature-icon">&bull;</span> 완료/미완료 상태 관리</li>
+          </ul>
+          <div class="doc-meta">150줄 이하 엄수 | AI가 현재 해야 할 작업을 정확히 파악하는 나침반</div>
+        </div>
+        <p class="appear" style="margin-top:20px; text-align:center; font-size:15px; color:#C6A55C;">
+          이 3개 문서만 있으면<br>
+          AI는 <span style="font-weight:700;">방향을 잃지 않습니다.</span>
+        </p>
+      </div>
+      <div class="speaker-notes">todo.md 상세. "할 일 목록이자, AI에게 주는 네비게이션."</div>
+    </section>
+
+    <!-- ============ SLIDE 18: 핵심 루틴 ============ -->
+    <section class="slide slide--accent">
+      <div class="slide-content">
+        <p class="tag appear">실행 루틴</p>
+        <h2 class="appear">매 <span class="accent">Phase</span>마다 반복</h2>
+        <div class="cards appear">
+          <div class="card">
+            <div class="card-title">시작 전</div>
+            <p>1. 컨텍스트 초기화</p>
+            <p>2. 문서 3종 로드</p>
+            <p>3. Plan Mode로 계획 확인</p>
+            <p>4. 승인 후 실행</p>
+          </div>
+          <div class="card">
+            <div class="card-title">완료 후</div>
+            <p>1. CLAUDE.md 업데이트</p>
+            <p>2. Git 커밋 (저장)</p>
+            <p>3. 배포 확인</p>
+            <p>4. 다음 Phase 진입</p>
+          </div>
+        </div>
+        <p class="appear" style="margin-top:20px; text-align:center; font-size:14px; color:#B8A88A;">
+          이 루틴을 지키면 프로젝트가 꼬이지 않습니다.
+        </p>
+      </div>
+      <div class="speaker-notes">루틴의 중요성. "Phase 하나 끝날 때마다 반드시 정리."</div>
+    </section>
+
+    <!-- ============ SLIDE 19: Claude Code — CLAUDE.md ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">Part 4 &mdash; 도구</p>
+        <h2 class="appear">Claude Code <span class="accent">핵심 기능</span></h2>
+        <ul class="feature-list appear">
+          <li>
+            <span class="feature-icon">01</span>
+            <div>
+              <strong style="color:#F5F0E8;">CLAUDE.md &mdash; 프로젝트 헌법</strong><br>
+              <span style="font-size:13px;">매 세션 시작 시 자동 로드. 기술 스택, 컨벤션, 금지사항을 AI가 항상 기억합니다.</span>
+            </div>
+          </li>
+          <li>
+            <span class="feature-icon">02</span>
+            <div>
+              <strong style="color:#F5F0E8;">Plan Mode &mdash; 아키텍트 모드</strong><br>
+              <span style="font-size:13px;">파일을 변경하지 않고 분석/계획만 하는 안전장치. 실행 전 반드시 계획을 검토합니다.</span>
+            </div>
+          </li>
+          <li>
+            <span class="feature-icon">03</span>
+            <div>
+              <strong style="color:#F5F0E8;">Skills &mdash; 워크플로우 패키지</strong><br>
+              <span style="font-size:13px;">반복 작업을 재사용 가능한 템플릿으로 저장. research/plan/todo 스킬이 바로 이것입니다.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div class="speaker-notes">Claude Code 핵심 기능 3가지. 각각 한 줄로 설명.</div>
+    </section>
+
+    <!-- ============ SLIDE 20: 도구 비교 ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content slide-content--wide">
+        <p class="tag appear">참고</p>
+        <h2 class="appear">AI 코딩 도구 <span class="accent">비교</span></h2>
+        <table class="comp-table appear">
+          <thead>
+            <tr>
+              <th>도구</th>
+              <th>특징</th>
+              <th>적합한 경우</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight">
+              <td><strong>Claude Code</strong></td>
+              <td>컨텍스트 관리 최강, Plan Mode</td>
+              <td>진지한 MVP 개발</td>
+            </tr>
+            <tr>
+              <td>Cursor</td>
+              <td>IDE 통합, 코드 자동완성</td>
+              <td>기존 개발자 워크플로우</td>
+            </tr>
+            <tr>
+              <td>Lovable</td>
+              <td>브라우저 기반, 빠른 UI</td>
+              <td>간단한 토이 프로젝트</td>
+            </tr>
+            <tr>
+              <td>Bolt.new</td>
+              <td>브라우저 기반, 즉시 배포</td>
+              <td>빠른 프로토타입</td>
+            </tr>
+            <tr>
+              <td>Replit</td>
+              <td>브라우저 기반 풀스택</td>
+              <td>비개발자 입문</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="appear" style="margin-top:16px; font-size:13px; color:#8a8078; text-align:center;">
+          우리의 선택: 기획 중심 워크플로우에 최적화된 Claude Code
+        </p>
+      </div>
+      <div class="speaker-notes">"다른 도구도 많지만, 기획→실행 체계에는 Claude Code가 가장 잘 맞습니다."</div>
+    </section>
+
+    <!-- ============ SLIDE 21: Q&A 준비 ============ -->
+    <section class="slide slide--dark">
+      <div class="slide-content">
+        <p class="tag appear">FAQ</p>
+        <h2 class="appear">자주 묻는 <span class="accent">질문</span></h2>
+        <div class="appear">
+          <div class="qa-item">
+            <div class="qa-q">Q. AI가 만든 코드는 안전한가요?</div>
+            <div class="qa-a">검토 없는 바이브 코딩은 위험합니다. 우리 방법론은 기획 기반 + Phase별 검토로 이 문제를 해결합니다.</div>
+          </div>
+          <div class="qa-item">
+            <div class="qa-q">Q. 코딩을 전혀 몰라도 되나요?</div>
+            <div class="qa-a">MVP 레벨은 충분히 가능합니다. 방향 판단력과 기획 능력이 더 중요합니다.</div>
+          </div>
+          <div class="qa-item">
+            <div class="qa-q">Q. 비용은 얼마인가요?</div>
+            <div class="qa-a">Claude Pro 월 $20, Max 플랜 $100. 프로젝트 규모에 따라 선택하면 됩니다.</div>
+          </div>
+          <div class="qa-item">
+            <div class="qa-q">Q. 기존 업무에 어떻게 적용하나요?</div>
+            <div class="qa-a">내부 도구, 데이터 시각화, 자동화 스크립트부터 시작하는 것을 권장합니다.</div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-notes">Q&A 시간. 미리 준비한 답변 활용. 추가 질문은 자유롭게.</div>
+    </section>
+
+    <!-- ============ SLIDE 22: Closing ============ -->
+    <section class="slide slide--title slide--accent">
+      <div class="slide-content">
+        <h1 class="appear" style="font-size:38px; margin-bottom:24px;">
+          코딩은 AI가 합니다.<br>
+          <span class="accent">기획은 우리가 합니다.</span>
+        </h1>
+        <p class="subtitle appear">오늘부터 써보세요.</p>
+        <div class="hlist appear" style="justify-content:center; margin-top:32px;">
+          <li>research.md</li>
+          <li>plan.md</li>
+          <li>todo.md</li>
+          <li>Claude Code</li>
+        </div>
+        <p class="appear" style="font-size:13px; color:#6a5f52; margin-top:40px;">감사합니다</p>
+      </div>
+      <div class="speaker-notes">마무리. "오늘 배운 3단계 문서 체계, 오늘부터 적용해보세요." 실습 전환.</div>
+    </section>
+
+  </div>
+
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <div id="slide-counter"></div>
+
+  <script>
+  (() => {
+    const deck = document.getElementById('deck');
+    const slides = Array.from(deck.querySelectorAll('.slide'));
+    const total = slides.length;
+    let current = 0;
+    let isAnimating = false;
+    let suppressHash = false;
+
+    function updateUI() {
+      const pct = total > 1 ? (current / (total - 1)) * 100 : 100;
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('slide-counter').textContent =
+        `${current + 1}\u2009/\u2009${total}`;
+    }
+
+    async function transition(from, to, dir) {
+      const dur = 450;
+      const ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
+      to.classList.add('transitioning');
+
+      const a1 = from.animate(
+        [{ opacity: 1, transform: 'translateX(0)' },
+         { opacity: 0, transform: `translateX(${dir === 'next' ? '-6%' : '6%'})` }],
+        { duration: dur, easing: ease, fill: 'forwards' }
+      );
+      const a2 = to.animate(
+        [{ opacity: 0, transform: `translateX(${dir === 'next' ? '6%' : '-6%'})` },
+         { opacity: 1, transform: 'translateX(0)' }],
+        { duration: dur, easing: ease, fill: 'forwards' }
+      );
+
+      await Promise.all([a1.finished, a2.finished]);
+      a1.cancel(); a2.cancel();
+      from.classList.remove('active', 'transitioning');
+      to.classList.remove('transitioning');
+      to.classList.add('active');
+    }
+
+    async function goTo(index, dir) {
+      if (isAnimating) return;
+      if (index < 0 || index >= total || index === current) return;
+      isAnimating = true;
+      await transition(slides[current], slides[index], dir);
+      current = index;
+      updateUI();
+      syncHash();
+      updateCodeHighlight();
+      isAnimating = false;
+    }
+
+    function next() { goTo(current + 1, 'next'); }
+    function prev() { goTo(current - 1, 'prev'); }
+
+    function syncHash() {
+      suppressHash = true;
+      history.replaceState(null, '', `#slide-${current + 1}`);
+    }
+
+    function parseHash() {
+      const m = location.hash.match(/^#(?:slide-)(\d+)$/);
+      if (!m) return null;
+      const n = parseInt(m[1], 10);
+      return (n >= 1 && n <= total) ? n - 1 : null;
+    }
+
+    window.addEventListener('hashchange', () => {
+      if (suppressHash) { suppressHash = false; return; }
+      const idx = parseHash();
+      if (idx !== null && idx !== current) goTo(idx, idx > current ? 'next' : 'prev');
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      const tag = e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
+      switch (e.key) {
+        case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown':
+          e.preventDefault(); next(); break;
+        case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
+          e.preventDefault(); prev(); break;
+        case 'Home': e.preventDefault(); goTo(0, 'prev'); break;
+        case 'End':  e.preventDefault(); goTo(total - 1, 'next'); break;
+        case 'f': case 'F': e.preventDefault(); toggleFullscreen(); break;
+        case 's': case 'S': toggleSpeakerNotes(); break;
+        case 'p': case 'P': e.preventDefault(); window.print(); break;
+      }
+    });
+
+    let tx = 0, ty = 0, tt = 0;
+    deck.addEventListener('touchstart', e => {
+      const t = e.changedTouches[0];
+      tx = t.clientX; ty = t.clientY; tt = Date.now();
+    }, { passive: true });
+
+    deck.addEventListener('touchmove', e => {
+      const dx = Math.abs(e.changedTouches[0].clientX - tx);
+      const dy = Math.abs(e.changedTouches[0].clientY - ty);
+      if (dx > dy) e.preventDefault();
+    }, { passive: false });
+
+    deck.addEventListener('touchend', e => {
+      const t = e.changedTouches[0];
+      const dx = t.clientX - tx;
+      const dy = Math.abs(t.clientY - ty);
+      if (Math.abs(dx) >= 50 && dy <= 80 && Date.now() - tt <= 300) {
+        dx < 0 ? next() : prev();
+      }
+    });
+
+    function updateCodeHighlight() {
+      const activeSlide = slides[current];
+      const codeBlocks = activeSlide.querySelectorAll('pre[data-highlight-steps]');
+      codeBlocks.forEach(pre => {
+        const steps = JSON.parse(pre.dataset.highlightSteps);
+        if (!steps.length) return;
+        pre._highlightStep = 0;
+        applyHighlight(pre, steps[0]);
+      });
+    }
+
+    function applyHighlight(pre, rangeStr) {
+      const lines = pre.querySelectorAll('.code-line');
+      const ranges = rangeStr.split(',').map(r => {
+        const [a, b] = r.trim().split('-').map(Number);
+        return [a, b || a];
+      });
+      pre.classList.add('has-highlight');
+      lines.forEach((line, i) => {
+        const lineNum = i + 1;
+        const highlighted = ranges.some(([a, b]) => lineNum >= a && lineNum <= b);
+        line.classList.toggle('highlighted', highlighted);
+      });
+    }
+
+    document.addEventListener('click', e => {
+      const pre = e.target.closest('pre[data-highlight-steps]');
+      if (!pre) return;
+      const steps = JSON.parse(pre.dataset.highlightSteps);
+      if (!steps.length) return;
+      pre._highlightStep = ((pre._highlightStep || 0) + 1) % steps.length;
+      applyHighlight(pre, steps[pre._highlightStep]);
+    });
+
+    let notesWin = null;
+    function toggleSpeakerNotes() {
+      if (notesWin && !notesWin.closed) {
+        notesWin.close(); notesWin = null; return;
+      }
+      notesWin = window.open('', 'notes', 'width=500,height=400');
+      notesWin.document.write(`<!DOCTYPE html><html><head><title>Speaker Notes</title>
+        <style>
+          body { font-family: 'Noto Sans KR', system-ui, sans-serif; padding: 24px;
+                 background: #1a1612; color: #F5F0E8; font-size: 18px; line-height: 1.6; }
+          #timer { font-size: 32px; color: #B8A88A; margin-top: 20px;
+                   font-variant-numeric: tabular-nums; }
+          #info { color: #7a6f60; font-size: 14px; margin-top: 12px;
+                  border-top: 1px solid #2a2318; padding-top: 8px; }
+        </style>
+      </head><body>
+        <div id="n"></div>
+        <div id="timer">00:00:00</div>
+        <div id="info"></div>
+      </body></html>`);
+      notesWin.document.close();
+      updateNotes();
+      const start = Date.now();
+      setInterval(() => {
+        if (!notesWin || notesWin.closed) return;
+        const e = Date.now() - start;
+        const h = String(Math.floor(e / 3600000)).padStart(2, '0');
+        const m = String(Math.floor((e % 3600000) / 60000)).padStart(2, '0');
+        const s = String(Math.floor((e % 60000) / 1000)).padStart(2, '0');
+        notesWin.document.getElementById('timer').textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function updateNotes() {
+      if (!notesWin || notesWin.closed) return;
+      const n = slides[current].querySelector('.speaker-notes');
+      notesWin.document.getElementById('n').innerHTML =
+        n ? n.innerHTML : '<em style="color:#7a6f60">No notes</em>';
+      notesWin.document.getElementById('info').textContent =
+        `Slide ${current + 1} / ${total}`;
+    }
+
+    function init() {
+      const idx = parseHash() ?? 0;
+      if (idx !== 0) {
+        slides[0].classList.remove('active');
+        slides[idx].classList.add('active');
+        current = idx;
+      }
+      updateUI();
+      updateCodeHighlight();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+    setInterval(() => updateNotes(), 500);
+    if (document.readyState !== 'loading') init();
+  })();
+  </script>
+</body>
+</html>
